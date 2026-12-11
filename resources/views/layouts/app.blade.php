@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'LAB CARE')</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #080a0e;
+            color: #f5f5f5;
+        }
+
+        .sidebar {
+            width: 262px;
+            min-height: 100vh;
+            background: #11141b;
+            border-right: 1px solid #292d37;
+            position: fixed;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff383f;
+            margin-bottom: 45px;
+        }
+
+        .menu-title {
+            color: #718096;
+            font-size: 12px;
+            margin: 25px 10px 12px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 15px;
+            margin-bottom: 8px;
+            border-radius: 9px;
+            color: #cbd5e1;
+            text-decoration: none;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #401c20;
+            color: #ff4249;
+        }
+
+        .main {
+            margin-left: 262px;
+            padding: 32px;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+        }
+
+        .admin {
+            background: #171b24;
+            border: 1px solid #292d37;
+            padding: 14px 20px;
+            border-radius: 10px;
+        }
+
+        .content-card {
+            background: #151920;
+            border: 1px solid #292d37;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .welcome {
+            background: linear-gradient(110deg, #501c22, #151920);
+            border: 1px solid #70252d;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        button, .btn {
+            background: #ed303b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 16px 12px;
+            text-align: left;
+            border-bottom: 1px solid #292d37;
+        }
+
+        th {
+            color: #94a3b8;
+            font-weight: normal;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            margin-bottom: 18px;
+            border: 1px solid #343946;
+            border-radius: 8px;
+            background: #0d1118;
+            color: white;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main {
+                margin-left: 200px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">LAB CARE.</div>
+
+    <div class="menu">
+        <div class="menu-title">MENU UTAMA</div>
+
+        <a href="{{ route('dashboard') }}"
+           class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+            ▦ Dashboard
+        </a>
+
+        <a href="{{ route('laporan.index') }}"
+        class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+            <span>Laporan Kerusakan</span>
+        </a>
+
+        <a href="#">⚠ Laporan Kerusakan</a>
+        <a href="#">♟ Data Teknisi</a>
+
+        <div class="menu-title">PENGELOLAAN</div>
+
+        <a href="#">◷ Jadwal Pemeliharaan</a>
+        <a href="#">▤ Laporan</a>
+
+        <div class="menu-title">LAINNYA</div>
+
+        <a href="{{ route('landing') }}">↩ Kembali ke Beranda</a>
+    </div>
+</aside>
+
+<main class="main">
+    @yield('content')
+</main>
+
+</body>
+</html>
