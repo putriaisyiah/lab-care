@@ -171,7 +171,7 @@
         </a>
 
         <a href="#">⚠ Laporan Kerusakan</a>
-        <a href="#">♟ Data Teknisi</a>
+        <a href="{{ route('teknisi.index') }}">Data Teknisi</a>
 
         <div class="menu-title">PENGELOLAAN</div>
 
