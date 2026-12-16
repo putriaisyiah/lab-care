@@ -52,7 +52,7 @@ class AuthController extends Controller
                 return redirect()->route('dashboard');
 
             case 'Teknisi':
-                return redirect()->route('teknisi.index');
+                return redirect()->route('teknisi.dashboard');
 
             case 'Pengguna':
                 return redirect()->route('pengguna.dashboard');
