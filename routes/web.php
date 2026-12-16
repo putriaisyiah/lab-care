@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LaporanKerusakanController;
+use App\Http\Controllers\JadwalPemeliharaanController;
+use App\Http\Controllers\DetailPemeliharaanController;
 use App\Http\Controllers\PerangkatController;
 use App\Http\Controllers\TeknisiController;
 use App\Http\Controllers\TeknisiDashboardController;
@@ -32,12 +34,10 @@ Route::get('/login', function (Request $request) {
 
     $pengguna = $request->session()->get('pengguna');
 
-    // Jika belum login, tampilkan halaman login
     if (!$pengguna) {
         return view('auth.login');
     }
 
-    // Jika sudah login, arahkan sesuai peran
     switch (trim($pengguna['peran'] ?? '')) {
 
         case 'Admin':
@@ -53,7 +53,6 @@ Route::get('/login', function (Request $request) {
             return redirect()->route('kepala.dashboard');
 
         default:
-            // Jika peran tidak dikenali, hapus session
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
@@ -68,14 +67,14 @@ Route::post('/login', [AuthController::class, 'login'])
     ->name('login.process');
 
 
-// Logout semua peran
+// Logout semua role
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('role:Admin,Teknisi,Pengguna,Kepala Lab')
     ->name('logout');
 
 
 // ==================================================
-// DASHBOARD ADMIN
+// DASHBOARD DAN PENGELOLAAN ADMIN
 // ==================================================
 
 Route::middleware('role:Admin')->group(function () {
@@ -91,6 +90,11 @@ Route::middleware('role:Admin')->group(function () {
     Route::resource('laporan', LaporanKerusakanController::class)
         ->only(['index', 'create', 'store']);
 
+    // Jadwal Pemeliharaan Admin
+    Route::resource('jadwal', JadwalPemeliharaanController::class)
+        ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
+        ->parameters(['jadwal' => 'id']);
+
     // Data Teknisi
     Route::get('/teknisi', [TeknisiController::class, 'index'])
         ->name('teknisi.index');
@@ -99,7 +103,7 @@ Route::middleware('role:Admin')->group(function () {
 
 
 // ==================================================
-// DASHBOARD DAN RIWAYAT TEKNISI
+// DASHBOARD, RIWAYAT, DAN JADWAL TEKNISI
 // ==================================================
 
 Route::middleware('role:Teknisi')->group(function () {
@@ -108,9 +112,19 @@ Route::middleware('role:Teknisi')->group(function () {
     Route::get('/teknisi/dashboard', [TeknisiDashboardController::class, 'index'])
         ->name('teknisi.dashboard');
 
-    // Riwayat Perbaikan Teknisi
+    // Riwayat Perbaikan
     Route::get('/teknisi/riwayat-perbaikan', [RiwayatPerbaikanController::class, 'index'])
         ->name('teknisi.riwayat-perbaikan');
+
+    // Jadwal Pemeliharaan Teknisi
+    Route::get('/teknisi/jadwal', [DetailPemeliharaanController::class, 'index'])
+        ->name('teknisi.jadwal.index');
+
+    Route::get('/teknisi/jadwal/{id}', [DetailPemeliharaanController::class, 'show'])
+        ->name('teknisi.jadwal.show');
+
+    Route::put('/teknisi/jadwal/{id}', [DetailPemeliharaanController::class, 'update'])
+        ->name('teknisi.jadwal.update');
 
 });
 

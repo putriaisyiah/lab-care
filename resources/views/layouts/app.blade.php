@@ -25,7 +25,10 @@
             background: #11141b;
             border-right: 1px solid #292d37;
             position: fixed;
+            top: 0;
+            left: 0;
             padding: 30px 20px;
+            overflow-y: auto;
         }
 
         .logo {
@@ -48,6 +51,7 @@
             border-radius: 9px;
             color: #cbd5e1;
             text-decoration: none;
+            transition: .2s;
         }
 
         .menu a:hover,
@@ -66,6 +70,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 15px;
             margin-bottom: 35px;
         }
 
@@ -101,7 +106,8 @@
             margin-bottom: 30px;
         }
 
-        button, .btn {
+        button,
+        .btn {
             background: #ed303b;
             color: white;
             border: none;
@@ -117,7 +123,8 @@
             margin-top: 20px;
         }
 
-        th, td {
+        th,
+        td {
             padding: 16px 12px;
             text-align: left;
             border-bottom: 1px solid #292d37;
@@ -128,7 +135,9 @@
             font-weight: normal;
         }
 
-        input, select, textarea {
+        input,
+        select,
+        textarea {
             width: 100%;
             padding: 12px;
             margin-top: 8px;
@@ -139,7 +148,17 @@
             color: white;
         }
 
-        @media (max-width: 800px) {
+        .logout-form {
+            margin-top: 15px;
+        }
+
+        .logout-button {
+            width: 100%;
+            text-align: left;
+            background: #252b36;
+        }
+
+        @media(max-width: 800px) {
             .sidebar {
                 width: 200px;
             }
@@ -149,18 +168,62 @@
                 padding: 20px;
             }
         }
+
+        @media(max-width: 560px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                min-height: auto;
+                padding: 18px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .menu-title {
+                width: 100%;
+                margin: 12px 5px 4px;
+            }
+
+            .menu a {
+                padding: 10px;
+                margin: 0;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 16px;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .content-card {
+                padding: 16px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
-
 <aside class="sidebar">
+
     <div class="logo">LAB CARE.</div>
 
     <div class="menu">
 
-        @if (session('pengguna.peran') === 'Admin')
+        {{-- ADMIN --}}
+        @if(session('pengguna.peran') === 'Admin')
 
             <div class="menu-title">MENU UTAMA</div>
 
@@ -181,10 +244,17 @@
 
             <div class="menu-title">PENGELOLAAN</div>
 
-            <a href="#">◷ Jadwal Pemeliharaan</a>
-            <a href="#">▤ Laporan</a>
+            <a href="{{ route('jadwal.index') }}"
+               class="{{ request()->routeIs('jadwal.*') ? 'active' : '' }}">
+                ◷ Jadwal Pemeliharaan
+            </a>
 
-        @elseif (session('pengguna.peran') === 'Teknisi')
+            <a href="#">
+                ▤ Laporan
+            </a>
+
+        {{-- TEKNISI --}}
+        @elseif(session('pengguna.peran') === 'Teknisi')
 
             <div class="menu-title">MENU TEKNISI</div>
 
@@ -198,25 +268,69 @@
                 📋 Riwayat Perbaikan
             </a>
 
+            <a href="{{ route('teknisi.jadwal.index') }}"
+               class="{{ request()->routeIs('teknisi.jadwal.*') ? 'active' : '' }}">
+                ◷ Jadwal Pemeliharaan Saya
+            </a>
+
+        {{-- PENGGUNA --}}
+        @elseif(session('pengguna.peran') === 'Pengguna')
+
+            <div class="menu-title">MENU PENGGUNA</div>
+
+            <a href="{{ route('pengguna.dashboard') }}"
+               class="{{ request()->routeIs('pengguna.dashboard') ? 'active' : '' }}">
+                ▦ Dashboard
+            </a>
+
+            <a href="{{ route('pengguna.solusi-panduan') }}"
+               class="{{ request()->routeIs('pengguna.solusi-panduan') ? 'active' : '' }}">
+                📖 Solusi dan Panduan
+            </a>
+
+        {{-- KEPALA LAB --}}
+        @elseif(session('pengguna.peran') === 'Kepala Lab')
+
+            <div class="menu-title">MENU KEPALA LAB</div>
+
+            <a href="{{ route('kepala.dashboard') }}"
+               class="{{ request()->routeIs('kepala.dashboard') ? 'active' : '' }}">
+                ▦ Dashboard
+            </a>
+
+            <a href="{{ route('kepala.hasil-pemeliharaan') }}"
+               class="{{ request()->routeIs('kepala.hasil-pemeliharaan') ? 'active' : '' }}">
+                📊 Hasil Pemeliharaan
+            </a>
+
         @endif
 
+        {{-- MENU UMUM --}}
         <div class="menu-title">LAINNYA</div>
 
         <a href="{{ route('landing') }}">
             ↩ Kembali ke Beranda
         </a>
 
-        <form action="{{ route('logout') }}" method="POST"
-              style="margin-top: 15px;">
-            @csrf
-            <button type="submit" style="width:100%;">
-                ↪ Keluar
-            </button>
-        </form>
+        @if(session()->has('pengguna'))
+
+            <form action="{{ route('logout') }}"
+                  method="POST"
+                  class="logout-form">
+
+                @csrf
+
+                <button type="submit" class="logout-button">
+                    ⇥ Keluar
+                </button>
+
+            </form>
+
+        @endif
 
     </div>
-</aside>
 
+</aside>
 
 <main class="main">
     @yield('content')
