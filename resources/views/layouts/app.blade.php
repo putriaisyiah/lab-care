@@ -6,6 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'LAB CARE')</title>
 
+    @php
+        $peranAktif = strtolower(trim((string) session('pengguna.peran', '')));
+    @endphp
+
     <style>
         * {
             margin: 0;
@@ -123,8 +127,7 @@
             margin-top: 20px;
         }
 
-        th,
-        td {
+        th, td {
             padding: 16px 12px;
             text-align: left;
             border-bottom: 1px solid #292d37;
@@ -135,9 +138,7 @@
             font-weight: normal;
         }
 
-        input,
-        select,
-        textarea {
+        input, select, textarea {
             width: 100%;
             padding: 12px;
             margin-top: 8px;
@@ -155,7 +156,7 @@
         .logout-button {
             width: 100%;
             text-align: left;
-            background: #252b36;
+            background: #ed303b;
         }
 
         @media(max-width: 800px) {
@@ -222,8 +223,8 @@
 
     <div class="menu">
 
-        {{-- ADMIN --}}
-        @if(session('pengguna.peran') === 'Admin')
+        {{-- MENU ADMIN --}}
+        @if($peranAktif === 'admin')
 
             <div class="menu-title">MENU UTAMA</div>
 
@@ -253,8 +254,8 @@
                 ▤ Laporan
             </a>
 
-        {{-- TEKNISI --}}
-        @elseif(session('pengguna.peran') === 'Teknisi')
+        {{-- MENU TEKNISI --}}
+        @elseif($peranAktif === 'teknisi')
 
             <div class="menu-title">MENU TEKNISI</div>
 
@@ -273,14 +274,14 @@
                 ◷ Jadwal Pemeliharaan Saya
             </a>
 
-        {{-- PENGGUNA --}}
-        @elseif(session('pengguna.peran') === 'Pengguna')
+        {{-- MENU PENGGUNA --}}
+        @elseif($peranAktif === 'pengguna')
 
             <div class="menu-title">MENU PENGGUNA</div>
 
             <a href="{{ route('pengguna.dashboard') }}"
                class="{{ request()->routeIs('pengguna.dashboard') ? 'active' : '' }}">
-                ▦ Dashboard
+                ▦ Dashboard Pengguna
             </a>
 
             <a href="{{ route('pengguna.solusi-panduan') }}"
@@ -288,19 +289,26 @@
                 📖 Solusi dan Panduan
             </a>
 
-        {{-- KEPALA LAB --}}
-        @elseif(session('pengguna.peran') === 'Kepala Lab')
+        {{-- MENU KEPALA LAB --}}
+        @elseif(in_array($peranAktif, ['kepala lab', 'kepala laboratorium'], true))
 
             <div class="menu-title">MENU KEPALA LAB</div>
 
             <a href="{{ route('kepala.dashboard') }}"
                class="{{ request()->routeIs('kepala.dashboard') ? 'active' : '' }}">
-                ▦ Dashboard
+                ▦ Dashboard Kepala Lab
             </a>
 
             <a href="{{ route('kepala.hasil-pemeliharaan') }}"
                class="{{ request()->routeIs('kepala.hasil-pemeliharaan') ? 'active' : '' }}">
                 📊 Hasil Pemeliharaan
+            </a>
+
+        @else
+
+            <div class="menu-title">MENU</div>
+            <a href="{{ route('landing') }}">
+                ↩ Kembali ke Beranda
             </a>
 
         @endif
@@ -313,23 +321,18 @@
         </a>
 
         @if(session()->has('pengguna'))
-
             <form action="{{ route('logout') }}"
                   method="POST"
                   class="logout-form">
-
                 @csrf
 
                 <button type="submit" class="logout-button">
-                    ⇥ Keluar
+                    ↪ Keluar
                 </button>
-
             </form>
-
         @endif
 
     </div>
-
 </aside>
 
 <main class="main">

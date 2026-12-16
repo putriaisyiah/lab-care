@@ -8,26 +8,31 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // Memproses login
+    /**
+     * Memproses login pengguna.
+     */
     public function login(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
+            'email' => ['required', 'email'],
+            'password' => ['required'],
         ], [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        // Mencari akun aktif
+        // Mencari akun yang aktif.
         $pengguna = DB::table('pengguna')
             ->where('email_simulasi', $request->email)
             ->where('status', 'Aktif')
             ->first();
 
-        // Memeriksa password
-        if (!$pengguna || !Hash::check($request->password, $pengguna->password)) {
+        // Memeriksa akun dan password.
+        if (
+            !$pengguna ||
+            !Hash::check($request->password, $pengguna->password)
+        ) {
             return back()
                 ->withInput($request->only('email'))
                 ->withErrors([
@@ -35,10 +40,27 @@ class AuthController extends Controller
                 ]);
         }
 
-        // Memperbarui session
-        $request->session()->regenerate();
+        // Normalisasi role.
+        $peran = trim((string) $pengguna->peran);
 
-        $peran = trim($pengguna->peran);
+        // Memastikan role dikenali.
+        $daftarPeran = [
+            'Admin',
+            'Teknisi',
+            'Pengguna',
+            'Kepala Lab',
+        ];
+
+        if (!in_array($peran, $daftarPeran, true)) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors([
+                    'email' => 'Peran akun tidak dikenali.',
+                ]);
+        }
+
+        // Membuat session baru setelah login berhasil.
+        $request->session()->regenerate();
 
         $request->session()->put('pengguna', [
             'id_pengguna' => $pengguna->id_pengguna,
@@ -47,7 +69,7 @@ class AuthController extends Controller
             'peran' => $peran,
         ]);
 
-        // Mengarahkan berdasarkan peran
+        // Mengarahkan pengguna berdasarkan role.
         switch ($peran) {
             case 'Admin':
                 return redirect()->route('dashboard');
@@ -62,23 +84,20 @@ class AuthController extends Controller
                 return redirect()->route('kepala.dashboard');
 
             default:
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
-                return redirect()->route('login')
-                    ->withErrors([
-                        'email' => 'Peran akun tidak dikenali.',
-                    ]);
+                return redirect()->route('login');
         }
     }
 
-    // Proses logout
+    /**
+     * Mengakhiri sesi login.
+     */
     public function logout(Request $request)
     {
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')
+        return redirect()
+            ->route('login')
             ->with('success', 'Kamu berhasil keluar dari sistem.');
     }
 }
