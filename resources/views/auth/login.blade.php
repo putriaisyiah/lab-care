@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - LAB CARE</title>
+
     <style>
         * {
             margin: 0;
@@ -65,6 +66,11 @@
             color: white;
         }
 
+        input:focus {
+            outline: none;
+            border-color: #ef353b;
+        }
+
         button {
             width: 100%;
             padding: 14px;
@@ -88,25 +94,90 @@
             color: #aaa;
             text-decoration: none;
         }
+
+        .error-message {
+            background: #401c20;
+            border: 1px solid #70252d;
+            color: #ff777d;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .success-message {
+            background: #173b2b;
+            border: 1px solid #286344;
+            color: #86efac;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .input-error {
+            color: #ff777d;
+            font-size: 13px;
+            margin-top: 6px;
+        }
     </style>
 </head>
+
 <body>
     <div class="login-card">
+
         <div class="logo">LAB CARE</div>
+
         <h2>Selamat Datang</h2>
+
         <p>Login untuk mengakses sistem pemeliharaan laboratorium.</p>
 
-        <form>
-            <label>Email</label>
-            <input type="email" placeholder="Masukkan email">
+        {{-- Pesan berhasil --}}
+        @if (session('success'))
+            <div class="success-message">
+                {{ session('success') }}
+            </div>
+        @endif
 
-            <label>Password</label>
-            <input type="password" placeholder="Masukkan password">
+        {{-- Pesan kesalahan --}}
+        @if ($errors->any())
+            <div class="error-message">
+                {{ $errors->first() }}
+            </div>
+        @endif
 
-            <button type="button">LOGIN</button>
+        {{-- Form login --}}
+        <form action="{{ route('login.process') }}" method="POST">
+            @csrf
+
+            <label for="email">Email</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Masukkan email"
+                value="{{ old('email') }}"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Masukkan password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">LOGIN</button>
         </form>
 
-        <a href="/" class="back">← Kembali ke Beranda</a>
+        <a href="{{ route('landing') }}" class="back">
+            ← Kembali ke Beranda
+        </a>
+
     </div>
 </body>
 </html>
