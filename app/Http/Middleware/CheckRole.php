@@ -10,9 +10,10 @@ class CheckRole
 {
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        // Memeriksa apakah pengguna sudah login
+        // Mengambil data pengguna dari session
         $pengguna = $request->session()->get('pengguna');
 
+        // Memastikan pengguna sudah login
         if (!$pengguna) {
             return redirect()->route('login')
                 ->withErrors([
@@ -20,8 +21,11 @@ class CheckRole
                 ]);
         }
 
-        // Memeriksa apakah peran sesuai dengan akses halaman
-        if (!in_array($pengguna['peran'], $roles)) {
+        // Membersihkan spasi pada peran pengguna
+        $peranPengguna = trim($pengguna['peran'] ?? '');
+
+        // Memastikan peran pengguna sesuai dengan akses halaman
+        if (!in_array($peranPengguna, $roles, true)) {
             abort(403, 'Anda tidak memiliki izin untuk mengakses halaman ini.');
         }
 

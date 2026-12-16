@@ -154,37 +154,69 @@
 
 <body>
 
+
 <aside class="sidebar">
     <div class="logo">LAB CARE.</div>
 
     <div class="menu">
-        <div class="menu-title">MENU UTAMA</div>
 
-        <a href="{{ route('dashboard') }}"
-           class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-            ▦ Dashboard
-        </a>
+        @if (session('pengguna.peran') === 'Admin')
 
-        <a href="{{ route('laporan.index') }}"
-           class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
-            ⚠ Laporan Kerusakan
-        </a>
+            <div class="menu-title">MENU UTAMA</div>
 
-        <a href="{{ route('teknisi.index') }}"
-           class="{{ request()->routeIs('teknisi.*') ? 'active' : '' }}">
-            Data Teknisi
-        </a>
+            <a href="{{ route('dashboard') }}"
+               class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                ▦ Dashboard
+            </a>
 
-        <div class="menu-title">PENGELOLAAN</div>
+            <a href="{{ route('laporan.index') }}"
+               class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                ⚠ Laporan Kerusakan
+            </a>
 
-        <a href="#">◷ Jadwal Pemeliharaan</a>
-        <a href="#">▤ Laporan</a>
+            <a href="{{ route('teknisi.index') }}"
+               class="{{ request()->routeIs('teknisi.index') ? 'active' : '' }}">
+                🔧 Data Teknisi
+            </a>
+
+            <div class="menu-title">PENGELOLAAN</div>
+
+            <a href="#">◷ Jadwal Pemeliharaan</a>
+            <a href="#">▤ Laporan</a>
+
+        @elseif (session('pengguna.peran') === 'Teknisi')
+
+            <div class="menu-title">MENU TEKNISI</div>
+
+            <a href="{{ route('teknisi.dashboard') }}"
+               class="{{ request()->routeIs('teknisi.dashboard') ? 'active' : '' }}">
+                ▦ Dashboard Teknisi
+            </a>
+
+            <a href="{{ route('teknisi.riwayat-perbaikan') }}"
+               class="{{ request()->routeIs('teknisi.riwayat-perbaikan') ? 'active' : '' }}">
+                📋 Riwayat Perbaikan
+            </a>
+
+        @endif
 
         <div class="menu-title">LAINNYA</div>
 
-        <a href="{{ route('landing') }}">↩ Kembali ke Beranda</a>
+        <a href="{{ route('landing') }}">
+            ↩ Kembali ke Beranda
+        </a>
+
+        <form action="{{ route('logout') }}" method="POST"
+              style="margin-top: 15px;">
+            @csrf
+            <button type="submit" style="width:100%;">
+                ↪ Keluar
+            </button>
+        </form>
+
     </div>
 </aside>
+
 
 <main class="main">
     @yield('content')

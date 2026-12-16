@@ -8,10 +8,9 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // Memproses login pengguna
+    // Memproses login
     public function login(Request $request)
     {
-        // Validasi input login
         $request->validate([
             'email' => 'required|email',
             'password' => 'required',
@@ -21,13 +20,13 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        // Mencari akun berdasarkan email dan status aktif
+        // Mencari akun aktif
         $pengguna = DB::table('pengguna')
             ->where('email_simulasi', $request->email)
             ->where('status', 'Aktif')
             ->first();
 
-        // Memeriksa akun dan password
+        // Memeriksa password
         if (!$pengguna || !Hash::check($request->password, $pengguna->password)) {
             return back()
                 ->withInput($request->only('email'))
@@ -36,23 +35,25 @@ class AuthController extends Controller
                 ]);
         }
 
-        // Menyimpan informasi pengguna ke session
+        // Memperbarui session
         $request->session()->regenerate();
+
+        $peran = trim($pengguna->peran);
 
         $request->session()->put('pengguna', [
             'id_pengguna' => $pengguna->id_pengguna,
             'nama_pengguna' => $pengguna->nama_pengguna,
             'email' => $pengguna->email_simulasi,
-            'peran' => $pengguna->peran,
+            'peran' => $peran,
         ]);
 
-        // Mengarahkan pengguna berdasarkan peran
-        switch ($pengguna->peran) {
+        // Mengarahkan berdasarkan peran
+        switch ($peran) {
             case 'Admin':
                 return redirect()->route('dashboard');
 
             case 'Teknisi':
-                return redirect()->route('teknisi.index');
+                return redirect()->route('teknisi.dashboard');
 
             case 'Pengguna':
                 return redirect()->route('pengguna.dashboard');
