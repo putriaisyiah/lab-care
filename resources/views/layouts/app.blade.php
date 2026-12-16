@@ -6,6 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'LAB CARE')</title>
 
+    @php
+        $peranAktif = strtolower(trim((string) session('pengguna.peran', '')));
+    @endphp
+
     <style>
         * {
             margin: 0;
@@ -25,7 +29,10 @@
             background: #11141b;
             border-right: 1px solid #292d37;
             position: fixed;
+            top: 0;
+            left: 0;
             padding: 30px 20px;
+            overflow-y: auto;
         }
 
         .logo {
@@ -48,6 +55,7 @@
             border-radius: 9px;
             color: #cbd5e1;
             text-decoration: none;
+            transition: .2s;
         }
 
         .menu a:hover,
@@ -66,6 +74,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 15px;
             margin-bottom: 35px;
         }
 
@@ -101,7 +110,8 @@
             margin-bottom: 30px;
         }
 
-        button, .btn {
+        button,
+        .btn {
             background: #ed303b;
             color: white;
             border: none;
@@ -139,7 +149,17 @@
             color: white;
         }
 
-        @media (max-width: 800px) {
+        .logout-form {
+            margin-top: 15px;
+        }
+
+        .logout-button {
+            width: 100%;
+            text-align: left;
+            background: #ed303b;
+        }
+
+        @media(max-width: 800px) {
             .sidebar {
                 width: 200px;
             }
@@ -149,40 +169,169 @@
                 padding: 20px;
             }
         }
+
+        @media(max-width: 560px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                min-height: auto;
+                padding: 18px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .menu-title {
+                width: 100%;
+                margin: 12px 5px 4px;
+            }
+
+            .menu a {
+                padding: 10px;
+                margin: 0;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 16px;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .content-card {
+                padding: 16px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
 <aside class="sidebar">
+
     <div class="logo">LAB CARE.</div>
 
     <div class="menu">
-        <div class="menu-title">MENU UTAMA</div>
 
-        <a href="{{ route('dashboard') }}"
-           class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-            ▦ Dashboard
-        </a>
+        {{-- MENU ADMIN --}}
+        @if($peranAktif === 'admin')
 
-        <a href="{{ route('laporan.index') }}"
-           class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
-            ⚠ Laporan Kerusakan
-        </a>
+            <div class="menu-title">MENU UTAMA</div>
 
-        <a href="{{ route('teknisi.index') }}"
-           class="{{ request()->routeIs('teknisi.*') ? 'active' : '' }}">
-            Data Teknisi
-        </a>
+            <a href="{{ route('dashboard') }}"
+               class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                ▦ Dashboard
+            </a>
 
-        <div class="menu-title">PENGELOLAAN</div>
+            <a href="{{ route('laporan.index') }}"
+               class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                ⚠ Laporan Kerusakan
+            </a>
 
-        <a href="#">◷ Jadwal Pemeliharaan</a>
-        <a href="#">▤ Laporan</a>
+            <a href="{{ route('teknisi.index') }}"
+               class="{{ request()->routeIs('teknisi.index') ? 'active' : '' }}">
+                🔧 Data Teknisi
+            </a>
 
+            <div class="menu-title">PENGELOLAAN</div>
+
+            <a href="{{ route('jadwal.index') }}"
+               class="{{ request()->routeIs('jadwal.*') ? 'active' : '' }}">
+                ◷ Jadwal Pemeliharaan
+            </a>
+
+            <a href="#">
+                ▤ Laporan
+            </a>
+
+        {{-- MENU TEKNISI --}}
+        @elseif($peranAktif === 'teknisi')
+
+            <div class="menu-title">MENU TEKNISI</div>
+
+            <a href="{{ route('teknisi.dashboard') }}"
+               class="{{ request()->routeIs('teknisi.dashboard') ? 'active' : '' }}">
+                ▦ Dashboard Teknisi
+            </a>
+
+            <a href="{{ route('teknisi.riwayat-perbaikan') }}"
+               class="{{ request()->routeIs('teknisi.riwayat-perbaikan') ? 'active' : '' }}">
+                📋 Riwayat Perbaikan
+            </a>
+
+            <a href="{{ route('teknisi.jadwal.index') }}"
+               class="{{ request()->routeIs('teknisi.jadwal.*') ? 'active' : '' }}">
+                ◷ Jadwal Pemeliharaan Saya
+            </a>
+
+        {{-- MENU PENGGUNA --}}
+        @elseif($peranAktif === 'pengguna')
+
+            <div class="menu-title">MENU PENGGUNA</div>
+
+            <a href="{{ route('pengguna.dashboard') }}"
+               class="{{ request()->routeIs('pengguna.dashboard') ? 'active' : '' }}">
+                ▦ Dashboard Pengguna
+            </a>
+
+            <a href="{{ route('pengguna.solusi-panduan') }}"
+               class="{{ request()->routeIs('pengguna.solusi-panduan') ? 'active' : '' }}">
+                📖 Solusi dan Panduan
+            </a>
+
+        {{-- MENU KEPALA LAB --}}
+        @elseif(in_array($peranAktif, ['kepala lab', 'kepala laboratorium'], true))
+
+            <div class="menu-title">MENU KEPALA LAB</div>
+
+            <a href="{{ route('kepala.dashboard') }}"
+               class="{{ request()->routeIs('kepala.dashboard') ? 'active' : '' }}">
+                ▦ Dashboard Kepala Lab
+            </a>
+
+            <a href="{{ route('kepala.hasil-pemeliharaan') }}"
+               class="{{ request()->routeIs('kepala.hasil-pemeliharaan') ? 'active' : '' }}">
+                📊 Hasil Pemeliharaan
+            </a>
+
+        @else
+
+            <div class="menu-title">MENU</div>
+            <a href="{{ route('landing') }}">
+                ↩ Kembali ke Beranda
+            </a>
+
+        @endif
+
+        {{-- MENU UMUM --}}
         <div class="menu-title">LAINNYA</div>
 
-        <a href="{{ route('landing') }}">↩ Kembali ke Beranda</a>
+        <a href="{{ route('landing') }}">
+            ↩ Kembali ke Beranda
+        </a>
+
+        @if(session()->has('pengguna'))
+            <form action="{{ route('logout') }}"
+                  method="POST"
+                  class="logout-form">
+                @csrf
+
+                <button type="submit" class="logout-button">
+                    ↪ Keluar
+                </button>
+            </form>
+        @endif
+
     </div>
 </aside>
 

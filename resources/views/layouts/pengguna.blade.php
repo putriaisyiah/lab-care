@@ -174,7 +174,8 @@
                 Riwayat Laporan
             </a>
 
-            <a href="#panduan">
+            <a href="{{ route('pengguna.solusi-panduan') }}"
+            class="{{ request()->routeIs('pengguna.solusi-panduan') ? 'active' : '' }}">
                 Solusi & Panduan
             </a>
         </div>
