@@ -166,12 +166,14 @@
         </a>
 
         <a href="{{ route('laporan.index') }}"
-        class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
-            <span>Laporan Kerusakan</span>
+           class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+            ⚠ Laporan Kerusakan
         </a>
 
-        <a href="#">⚠ Laporan Kerusakan</a>
-        <a href="{{ route('teknisi.index') }}">Data Teknisi</a>
+        <a href="{{ route('teknisi.index') }}"
+           class="{{ request()->routeIs('teknisi.*') ? 'active' : '' }}">
+            Data Teknisi
+        </a>
 
         <div class="menu-title">PENGELOLAAN</div>
 
