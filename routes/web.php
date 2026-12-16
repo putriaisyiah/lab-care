@@ -1,10 +1,15 @@
 
 <?php
 
+
+use App\Http\Controllers\TeknisiController;
 use App\Http\Controllers\PerangkatController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LaporanKerusakanController;
+
+Route::get('/teknisi', [TeknisiController::class, 'index'])
+    ->name('teknisi.index');
 
 // Halaman landing
 Route::view('/', 'landing')->name('landing');
