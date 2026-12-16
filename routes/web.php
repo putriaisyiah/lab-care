@@ -129,6 +129,9 @@ Route::middleware('role:Teknisi')->group(function () {
 });
 
 
+
+// DASHBOARD PENGGUNA
+=======
 // ==================================================
 // DASHBOARD DAN SOLUSI PENGGUNA
 // ==================================================
@@ -139,6 +142,25 @@ Route::middleware('role:Pengguna')->group(function () {
     Route::get('/pengguna/dashboard', [PenggunaDashboardController::class, 'index'])
         ->name('pengguna.dashboard');
 
+
+    // Buat laporan kerusakan oleh pengguna
+    Route::get('/pengguna/laporan/create', [LaporanKerusakanController::class, 'userCreate'])
+        ->name('pengguna.laporan.create');
+
+    Route::post('/pengguna/laporan', [LaporanKerusakanController::class, 'userStore'])
+        ->name('pengguna.laporan.store');
+  
+    // Solusi dan Panduan
+    Route::get('/pengguna/solusi-panduan', [SolusiPanduanController::class, 'index'])
+        ->name('pengguna.solusi-panduan');
+
+});
+
+
+// ===============================
+// DASHBOARD KEPALA LAB
+// ===============================
+=======
     // Solusi dan Panduan
     Route::get('/pengguna/solusi-panduan', [SolusiPanduanController::class, 'index'])
         ->name('pengguna.solusi-panduan');
@@ -150,6 +172,7 @@ Route::middleware('role:Pengguna')->group(function () {
 // DASHBOARD DAN HASIL PEMELIHARAAN KEPALA LAB
 // ==================================================
 
+main
 Route::middleware('role:Kepala Lab')->group(function () {
 
     // Dashboard Kepala Lab

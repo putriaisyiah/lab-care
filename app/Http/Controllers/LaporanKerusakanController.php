@@ -74,4 +74,56 @@ class LaporanKerusakanController extends Controller
         return redirect()->route('laporan.index')
             ->with('success', 'Laporan kerusakan berhasil ditambahkan!');
     }
+
+// Menampilkan formulir laporan untuk pengguna
+    public function userCreate()
+    {
+        $perangkat = DB::table('perangkat')
+            ->get();
+
+        $kategori = DB::table('kategori_kerusakan')
+            ->get();
+
+        return view('pengguna.laporan.create', compact(
+            'perangkat',
+            'kategori'
+        ));
+    }
+
+// Menyimpan laporan dari pengguna
+public function userStore(Request $request)
+    {
+        $validated = $request->validate([
+            'id_perangkat' => 'required|exists:perangkat,id_perangkat',
+            'id_kategori' => 'required|exists:kategori_kerusakan,id_kategori',
+            'tanggal_laporan_simulasi' => 'required|date',
+            'gejala' => 'required|string',
+            'prioritas' => 'required|in:Rendah,Sedang,Tinggi',
+            'catatan' => 'nullable|string',
+        ]);
+
+        // Identitas pelapor diambil dari session login
+        $pengguna = $request->session()->get('pengguna');
+
+        $terakhir = DB::table('laporan_kerusakan')
+            ->orderByDesc('id_laporan')
+            ->value('id_laporan');
+
+        $nomor = $terakhir
+            ? ((int) substr($terakhir, 3)) + 1
+            : 1;
+
+        $validated['id_laporan'] = 'LP-' . str_pad(
+            $nomor, 3, '0', STR_PAD_LEFT
+        );
+
+        $validated['id_pelapor'] = $pengguna['id_pengguna'];
+        $validated['status_laporan'] = 'Menunggu';
+
+        DB::table('laporan_kerusakan')->insert($validated);
+
+        return redirect()->route('pengguna.dashboard')
+            ->with('success', 'Laporan kerusakan berhasil dikirim!');
+    }
+
 }

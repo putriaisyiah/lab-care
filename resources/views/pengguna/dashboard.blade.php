@@ -86,6 +86,26 @@
         transform: translateY(-2px);
     }
 
+    .alert-success {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    margin-bottom: 22px;
+    background: #173e2d;
+    border: 1px solid #28734b;
+    border-radius: 12px;
+    color: #86e0aa;
+    font-size: 14px;
+    font-weight: 600;
+    }
+
+    .alert-success span {
+    font-size: 20px;
+    font-weight: bold;
+    }
+
+
     .hero-note {
         color: #d8b8bd;
         font-size: 12px;
@@ -363,6 +383,14 @@
 
 @section('content')
 
+@if (session('success'))
+    <div class="alert-success">
+        <span>✓</span>
+        {{ session('success') }}
+    </div>
+@endif
+
+
 {{-- HERO --}}
 <section class="hero">
     <div class="hero-content">
@@ -380,7 +408,7 @@
         </p>
 
         <div class="hero-actions">
-            <a href="{{ route('laporan.create') }}" class="btn-primary">
+            <a href="{{ route('pengguna.laporan.create')}}" class="btn-primary">
                 + Buat Laporan Kerusakan
             </a>
 
