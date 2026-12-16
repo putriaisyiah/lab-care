@@ -59,13 +59,22 @@ Route::middleware('role:Teknisi')->group(function () {
 
 });
 
+
 // DASHBOARD PENGGUNA
 Route::middleware('role:Pengguna')->group(function () {
 
     Route::get('/pengguna/dashboard', [PenggunaDashboardController::class, 'index'])
         ->name('pengguna.dashboard');
 
+    // Buat laporan kerusakan oleh pengguna
+    Route::get('/pengguna/laporan/create', [LaporanKerusakanController::class, 'userCreate'])
+        ->name('pengguna.laporan.create');
+
+    Route::post('/pengguna/laporan', [LaporanKerusakanController::class, 'userStore'])
+        ->name('pengguna.laporan.store');
+
 });
+
 
 // ===============================
 // DASHBOARD KEPALA LAB
