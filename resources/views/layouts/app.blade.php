@@ -250,7 +250,8 @@
                 ◷ Jadwal Pemeliharaan
             </a>
 
-            <a href="#">
+            <a href="{{ route('admin.laporan') }}"
+               class="{{ request()->routeIs('admin.laporan') ? 'active' : '' }}">
                 ▤ Laporan
             </a>
 
@@ -307,6 +308,7 @@
         @else
 
             <div class="menu-title">MENU</div>
+
             <a href="{{ route('landing') }}">
                 ↩ Kembali ke Beranda
             </a>
