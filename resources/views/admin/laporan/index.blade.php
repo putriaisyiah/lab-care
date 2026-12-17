@@ -218,7 +218,7 @@
 
     .report-table-card table {
         width: 100%;
-        min-width: 850px;
+        min-width: 1450px;
         border-collapse: collapse;
     }
 
@@ -458,7 +458,7 @@
 
     <div class="stat-card process">
         <p>Diproses</p>
-        <h2>{{ $rekapStatus->firstWhere('status_laporan', 'Diproses')->jumlah ?? 0 }}</h2>
+        <h2>{{ ($rekapStatus->firstWhere('status_laporan', 'Diproses')->jumlah ?? 0) + ($rekapStatus->firstWhere('status_laporan', 'Dalam Proses')->jumlah ?? 0) }}</h2>
     </div>
 
     <div class="stat-card done">
@@ -506,6 +506,11 @@
                     Diproses
                 </option>
 
+                <option value="Dalam Proses"
+                    {{ request('status') == 'Dalam Proses' ? 'selected' : '' }}>
+                    Dalam Proses
+                </option>
+
                 <option value="Dalam Perbaikan"
                     {{ request('status') == 'Dalam Perbaikan' ? 'selected' : '' }}>
                     Dalam Perbaikan
@@ -529,6 +534,22 @@
     </form>
 
 </div>
+
+@if (session('success'))
+    <div style="padding:13px 16px;margin-bottom:18px;background:#17432e;color:#78dfa7;border-radius:8px;">
+        {{ session('success') }}
+    </div>
+@endif
+
+@if ($errors->any())
+    <div style="padding:13px 16px;margin-bottom:18px;background:#493719;color:#f5c76c;border-radius:8px;">
+        <ul style="margin:0;padding-left:20px;">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
 
 {{-- TABEL LAPORAN --}}
 <div class="report-table-card">
@@ -565,6 +586,9 @@
                     <th>Tanggal</th>
                     <th>Prioritas</th>
                     <th>Status</th>
+                    <th>Teknisi</th>
+                    <th>Target Penyelesaian</th>
+                    <th>Penugasan</th>
                 </tr>
             </thead>
 
@@ -598,12 +622,54 @@
                             </span>
                         </td>
 
+                        <td>
+                            {{ $item->nama_teknisi ?? 'Belum ditugaskan' }}
+                        </td>
+
+                        <td>
+                            @if ($item->tanggal_target_selesai)
+                                {{ \Carbon\Carbon::parse($item->tanggal_target_selesai)->format('d/m/Y') }}
+                            @else
+                                <span style="color:#94a3b8;">Belum ditentukan</span>
+                            @endif
+                        </td>
+
+                        <td style="min-width:260px;white-space:normal;">
+                            <form action="{{ route('admin.laporan.tugaskan', $item->id_laporan) }}"
+                                  method="POST"
+                                  style="display:grid;gap:8px;min-width:230px;">
+                                @csrf
+                                <select name="id_teknisi" required
+                                        style="height:38px;padding:0 9px;background:#10141c;border:1px solid #343b49;border-radius:7px;color:#e2e8f0;">
+                                    <option value="">Pilih Teknisi</option>
+                                    @foreach ($teknisi as $orang)
+                                        <option value="{{ $orang->id_pengguna }}"
+                                            {{ (string) old('id_teknisi') === (string) $orang->id_pengguna ? 'selected' : ((string) $item->id_teknisi === (string) $orang->id_pengguna ? 'selected' : '') }}>
+                                            {{ $orang->nama_pengguna }}
+                                        </option>
+                                    @endforeach
+                                </select>
+
+                                <input type="date"
+                                       name="tanggal_target_selesai"
+                                       value="{{ old('tanggal_target_selesai', $item->tanggal_target_selesai) }}"
+                                       min="{{ $item->tanggal_laporan_simulasi }}"
+                                       required
+                                       style="height:38px;padding:0 9px;background:#10141c;border:1px solid #343b49;border-radius:7px;color:#e2e8f0;color-scheme:dark;">
+
+                                <button type="submit"
+                                        style="height:36px;padding:0 12px;background:#ed303b;color:white;border:0;border-radius:7px;font-weight:600;cursor:pointer;">
+                                    {{ $item->id_tindakan ? 'Perbarui Penugasan' : 'Tugaskan Teknisi' }}
+                                </button>
+                            </form>
+                        </td>
+
                     </tr>
 
                 @empty
 
                     <tr>
-                        <td colspan="8" class="empty-data">
+                        <td colspan="11" class="empty-data">
                             Belum ada data laporan kerusakan.
                         </td>
                     </tr>

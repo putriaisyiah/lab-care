@@ -5,12 +5,6 @@
 
 @section('content')
 
-@php
-    $persentaseSelesai = $totalPekerjaan > 0
-        ? round(($pekerjaanSelesai / $totalPekerjaan) * 100)
-        : 0;
-@endphp
-
 <style>
     .tc-dashboard {
         color: #f1f5f9;
@@ -163,6 +157,60 @@
     .tc-green { color: #4ade80; }
     .tc-blue { color: #60a5fa; }
     .tc-yellow { color: #fbbf24; }
+
+    /* EVALUASI KINERJA */
+    .tc-evaluation {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 23px;
+    }
+
+    .tc-evaluation-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        background: #171b24;
+        border: 1px solid #2b3240;
+        border-radius: 17px;
+        padding: 22px;
+        transition: .25s ease;
+    }
+
+    .tc-evaluation-card:hover {
+        transform: translateY(-3px);
+        border-color: #a83b46;
+    }
+
+    .tc-evaluation-card small {
+        display: block;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-bottom: 9px;
+    }
+
+    .tc-evaluation-card h3 {
+        font-size: 27px;
+        margin: 0 0 5px;
+    }
+
+    .tc-evaluation-card p {
+        color: #94a3b8;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .tc-evaluation-icon {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 14px;
+        background: rgba(255,255,255,.07);
+        font-size: 23px;
+    }
 
     .tc-main-grid {
         display: grid;
@@ -423,6 +471,10 @@
         .tc-hero {
             padding: 23px;
         }
+
+        .tc-evaluation {
+            grid-template-columns: 1fr;
+        }
     }
 
     @media(max-width: 480px) {
@@ -440,6 +492,10 @@
         }
 
         .tc-panel {
+            padding: 17px;
+        }
+
+        .tc-evaluation-card {
             padding: 17px;
         }
     }
@@ -478,7 +534,7 @@
         </div>
     </div>
 
-    {{-- STATISTIK --}}
+    {{-- STATISTIK UTAMA --}}
     <div class="tc-stats">
 
         <div class="tc-stat">
@@ -515,6 +571,107 @@
             </div>
             <h3 class="tc-yellow">{{ $pekerjaanBelum }}</h3>
             <span class="tc-stat-note">Tugas yang perlu ditangani</span>
+        </div>
+
+    </div>
+
+    {{-- EVALUASI KINERJA --}}
+    <div class="tc-panel" style="margin-bottom:23px;">
+
+        <div class="tc-panel-heading">
+            <h3>📈 Evaluasi Kinerja Teknisi</h3>
+            <span>Berdasarkan data penanganan</span>
+        </div>
+
+        <div class="tc-evaluation">
+
+            <div class="tc-evaluation-card">
+                <div>
+                    <small>Pekerjaan Terlambat</small>
+                    <h3 class="{{ $pekerjaanTerlambat > 0 ? 'tc-red' : 'tc-green' }}">
+                        {{ $pekerjaanTerlambat }}
+                    </h3>
+                    <p>
+                        Pekerjaan aktif yang melewati target penyelesaian
+                    </p>
+                </div>
+                <div class="tc-evaluation-icon">⚠️</div>
+            </div>
+
+            <div class="tc-evaluation-card">
+                <div>
+                    <small>Total Biaya Perbaikan</small>
+                    <h3 class="tc-blue" style="font-size:23px;">
+                        Rp {{ number_format((float) $totalBiayaPerbaikan, 0, ',', '.') }}
+                    </h3>
+                    <p>
+                        Akumulasi biaya seluruh pekerjaan teknisi
+                    </p>
+                </div>
+                <div class="tc-evaluation-icon">💰</div>
+            </div>
+
+            <div class="tc-evaluation-card">
+                <div>
+                    <small>Selesai Tepat Waktu</small>
+                    <h3 class="tc-green">
+                        {{ $pekerjaanSelesaiTepatWaktu }}
+                    </h3>
+                    <p>
+                        Pekerjaan selesai pada atau sebelum tanggal target
+                    </p>
+                </div>
+                <div class="tc-evaluation-icon">✅</div>
+            </div>
+
+            <div class="tc-evaluation-card">
+                <div>
+                    <small>Selesai Terlambat</small>
+                    <h3 class="{{ $pekerjaanSelesaiTerlambat > 0 ? 'tc-red' : 'tc-green' }}">
+                        {{ $pekerjaanSelesaiTerlambat }}
+                    </h3>
+                    <p>
+                        Pekerjaan selesai setelah melewati tanggal target
+                    </p>
+                </div>
+                <div class="tc-evaluation-icon">⏰</div>
+            </div>
+
+            <div class="tc-evaluation-card">
+                <div>
+                    <small>Rata-rata Waktu Penyelesaian</small>
+                    <h3 class="tc-blue">
+                        {{ number_format((float) $rataRataHariPenyelesaian, 1, ',', '.') }} hari
+                    </h3>
+                    <p>
+                        Dihitung dari tanggal tugas sampai tanggal selesai
+                    </p>
+                </div>
+                <div class="tc-evaluation-icon">📅</div>
+            </div>
+
+            <div class="tc-evaluation-card">
+                <div>
+                    <small>Ketepatan Waktu</small>
+                    <h3 class="tc-green">
+                        {{ $persentaseTepatWaktu }}%
+                    </h3>
+                    <p>
+                        {{ $pekerjaanSelesaiTepatWaktu }} dari {{ $totalPekerjaanDenganTarget }} pekerjaan selesai yang memiliki target
+                    </p>
+                </div>
+                <div class="tc-evaluation-icon">🎯</div>
+            </div>
+
+        </div>
+
+        <div class="tc-progress-info">
+            <strong>Persentase Penyelesaian Pekerjaan</strong>
+            <span>{{ $persentaseSelesai }}%</span>
+        </div>
+
+        <div class="tc-progress-track" style="margin-bottom:0;">
+            <div class="tc-progress-fill"></div>
         </div>
 
     </div>
@@ -587,7 +744,8 @@
                 <p>
                     Periksa detail laporan sebelum melakukan perbaikan.
                     Catat tindakan yang dilakukan dan perbarui status pekerjaan
-                    setelah penanganan selesai.
+                    setelah penanganan selesai. Pastikan pekerjaan diselesaikan
+                    sesuai target waktu.
                 </p>
             </div>
 

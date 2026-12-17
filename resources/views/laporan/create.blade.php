@@ -26,7 +26,7 @@
         </div>
     @endif
 
-    <form action="{{ route('laporan.store') }}" method="POST">
+    <form action="{{ route('laporan.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <label>Perangkat</label>
@@ -80,6 +80,41 @@
             <option value="Sedang" {{ old('prioritas') == 'Sedang' ? 'selected' : '' }}>Sedang</option>
             <option value="Tinggi" {{ old('prioritas') == 'Tinggi' ? 'selected' : '' }}>Tinggi</option>
         </select>
+
+        <div class="section-divider">
+            <h3>Penugasan Teknisi</h3>
+            <p>Admin dapat menentukan teknisi dan target penyelesaian laporan.</p>
+        </div>
+
+        <label>Pilih Teknisi (Opsional)</label>
+        <select name="id_teknisi">
+            <option value="">Belum Ditugaskan</option>
+            @foreach ($teknisi as $item)
+                <option value="{{ $item->id_pengguna }}"
+                    {{ old('id_teknisi') == $item->id_pengguna ? 'selected' : '' }}>
+                    {{ $item->nama_pengguna }}
+                </option>
+            @endforeach
+        </select>
+
+        <label>Target Penyelesaian (Opsional)</label>
+        <input type="date"
+               name="tanggal_target_selesai"
+               value="{{ old('tanggal_target_selesai') }}"
+               min="{{ old('tanggal_laporan_simulasi', date('Y-m-d')) }}">
+
+        <small class="field-hint">
+            Jika teknisi dipilih, tentukan juga tanggal target penyelesaian.
+        </small>
+
+        <label>Foto Kerusakan (Opsional)</label>
+        <input type="file"
+               name="foto_kerusakan"
+               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+        <small class="field-hint">
+            Format JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.
+        </small>
 
         <label>Catatan Tambahan</label>
         <textarea name="catatan" rows="3"
@@ -146,6 +181,31 @@
     resize: vertical;
 }
 
+.section-divider {
+    border-top: 1px solid #343946;
+    margin-top: 25px;
+    padding-top: 18px;
+}
+
+.section-divider h3 {
+    color: white;
+    margin: 0 0 6px;
+}
+
+.section-divider p {
+    color: #999;
+    margin: 0 0 12px;
+    font-size: 13px;
+}
+
+.field-hint {
+    color: #aaa;
+    display: block;
+    margin-top: -6px;
+    margin-bottom: 12px;
+    font-size: 12px;
+}
+
 .form-actions {
     display: flex;
     justify-content: flex-end;
@@ -174,6 +234,16 @@
     .page-header {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions a,
+    .form-actions button {
+        text-align: center;
+        width: 100%;
     }
 }
 </style>

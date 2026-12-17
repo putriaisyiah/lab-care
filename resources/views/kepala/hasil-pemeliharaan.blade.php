@@ -375,10 +375,98 @@
         cursor: not-allowed;
     }
 
+
+
+    /* EVALUASI KINERJA TEKNISI */
+    .hp-evaluation {
+        margin-top: 30px;
+    }
+
+    .hp-evaluation-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin: 18px 0 22px;
+    }
+
+    .hp-evaluation-card {
+        background: #171b24;
+        border: 1px solid #303644;
+        border-radius: 14px;
+        padding: 19px;
+    }
+
+    .hp-evaluation-card span {
+        display: block;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    .hp-evaluation-card strong {
+        display: block;
+        color: #f8fafc;
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .hp-evaluation-card small {
+        display: block;
+        color: #8290a5;
+        font-size: 11px;
+        margin-top: 7px;
+    }
+
+    .hp-evaluation-table {
+        min-width: 1120px;
+        width: 100%;
+        border-collapse: collapse;
+        background: #171b24;
+    }
+
+    .hp-evaluation-table th,
+    .hp-evaluation-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #303644;
+        text-align: left;
+        font-size: 12px;
+        color: #dbe3ee;
+        vertical-align: middle;
+    }
+
+    .hp-evaluation-table th {
+        background: #202530;
+        color: #aeb9ca;
+        white-space: nowrap;
+    }
+
+    .hp-progress-track {
+        width: 100px;
+        height: 7px;
+        background: #303644;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-top: 6px;
+    }
+
+    .hp-progress-fill {
+        height: 100%;
+        background: #4ade80;
+        border-radius: 20px;
+    }
+
+    .hp-evaluation-empty {
+        text-align: center !important;
+        padding: 30px !important;
+        color: #94a3b8 !important;
+    }
+
+
     /* RESPONSIVE */
     @media(max-width: 850px) {
-        .maintenance-stats {
-            grid-template-columns: 1fr;
+        .maintenance-stats,
+        .hp-evaluation-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
         .hp-header {
@@ -390,6 +478,11 @@
     @media(max-width: 560px) {
         .hp-hero {
             padding: 19px;
+        }
+
+        .maintenance-stats,
+        .hp-evaluation-grid {
+            grid-template-columns: 1fr;
         }
 
         .maintenance-card {
@@ -501,6 +594,121 @@
 
         </div>
 
+    </div>
+
+
+
+
+    {{-- EVALUASI KINERJA TEKNISI --}}
+    <div class="hp-evaluation">
+
+        <div class="hp-table-panel">
+            <div class="hp-table-heading">
+                <div>
+                    <h3>📊 Evaluasi Kinerja Teknisi</h3>
+                    <span>Rekap pekerjaan perbaikan berdasarkan data penugasan teknisi.</span>
+                </div>
+                <span>{{ $totalTeknisi }} teknisi terdaftar</span>
+            </div>
+
+            <div style="padding:20px 22px 5px;">
+                <div class="hp-evaluation-grid">
+                    <div class="hp-evaluation-card">
+                        <span>Total Pekerjaan</span>
+                        <strong>{{ number_format($totalPekerjaanTeknisi) }}</strong>
+                        <small>Seluruh tugas yang ditugaskan</small>
+                    </div>
+                    <div class="hp-evaluation-card">
+                        <span>Pekerjaan Selesai</span>
+                        <strong class="hp-green">{{ number_format($totalPekerjaanSelesai) }}</strong>
+                        <small>Tugas dengan status selesai</small>
+                    </div>
+                    <div class="hp-evaluation-card">
+                        <span>Selesai Tepat Waktu</span>
+                        <strong class="hp-green">{{ number_format($totalSelesaiTepatWaktu) }}</strong>
+                        <small>Selesai pada atau sebelum target</small>
+                    </div>
+                    <div class="hp-evaluation-card">
+                        <span>Ketepatan Waktu</span>
+                        @if (($totalSelesaiTepatWaktu + $totalSelesaiTerlambat) > 0)
+                            <strong class="hp-blue">{{ $persentaseKetepatanWaktu }}%</strong>
+                            <small>
+                                {{ $totalSelesaiTepatWaktu + $totalSelesaiTerlambat }} pekerjaan selesai yang memiliki target
+                                ({{ $totalSelesaiTerlambat }} terlambat)
+                            </small>
+                        @else
+                            <strong class="hp-blue" style="font-size:20px;">Belum ada data</strong>
+                            <small>Belum ada pekerjaan selesai yang memiliki tanggal target.</small>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="hp-evaluation-card" style="margin-bottom:18px;">
+                    <span>Total Biaya Perbaikan Seluruh Teknisi</span>
+                    <strong class="hp-blue">Rp {{ number_format((float) $totalBiayaTeknisi, 0, ',', '.') }}</strong>
+                    <small>Akumulasi biaya yang tercatat pada tindakan perbaikan</small>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="hp-evaluation-table">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Teknisi</th>
+                            <th>Total Tugas</th>
+                            <th>Selesai</th>
+                            <th>Dikerjakan</th>
+                            <th>Belum Dikerjakan</th>
+                            <th>Rata-rata Penyelesaian</th>
+                            <th>Tepat Waktu</th>
+                            <th>Terlambat</th>
+                            <th>Ketepatan Waktu</th>
+                            <th>Total Biaya</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($kinerjaTeknisi as $index => $teknisi)
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td>
+                                    <strong>{{ $teknisi->nama_pengguna }}</strong>
+                                    <br>
+                                    <span class="hp-muted">{{ $teknisi->id_pengguna }}</span>
+                                </td>
+                                <td>{{ $teknisi->total_pekerjaan }}</td>
+                                <td class="hp-green">{{ $teknisi->pekerjaan_selesai }}</td>
+                                <td>{{ $teknisi->pekerjaan_berjalan }}</td>
+                                <td>{{ $teknisi->pekerjaan_belum }}</td>
+                                <td>{{ number_format((float) $teknisi->rata_rata_hari, 1, ',', '.') }} hari</td>
+                                <td class="hp-green">{{ $teknisi->selesai_tepat_waktu }}</td>
+                                <td>{{ $teknisi->selesai_terlambat }}</td>
+                                <td>
+                                    @if (($teknisi->selesai_tepat_waktu + $teknisi->selesai_terlambat) > 0)
+                                        <strong>{{ $teknisi->persentase_tepat_waktu }}%</strong>
+                                        <div class="hp-progress-track">
+                                            <div class="hp-progress-fill" style="width: {{ min(100, max(0, $teknisi->persentase_tepat_waktu)) }}%;"></div>
+                                        </div>
+                                    @else
+                                        <strong style="color:#94a3b8;">Belum ada data</strong>
+                                        <small style="display:block;color:#8290a5;margin-top:5px;">
+                                            Belum ada pekerjaan selesai dengan target.
+                                        </small>
+                                    @endif
+                                </td>
+                                <td>Rp {{ number_format((float) $teknisi->total_biaya, 0, ',', '.') }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="11" class="hp-evaluation-empty">
+                                    Belum ada data teknisi untuk dievaluasi.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
 

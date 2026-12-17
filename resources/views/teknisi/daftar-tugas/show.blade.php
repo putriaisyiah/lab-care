@@ -152,7 +152,8 @@
     }
 
     .detail-form-group textarea,
-    .detail-form-group select {
+    .detail-form-group select,
+    .detail-form-group input {
         display: block;
         width: 100%;
         box-sizing: border-box;
@@ -174,13 +175,39 @@
     }
 
     .detail-form-group textarea:focus,
-    .detail-form-group select:focus {
+    .detail-form-group select:focus,
+    .detail-form-group input:focus {
         border-color: #ef3340;
         box-shadow: 0 0 0 3px rgba(239, 51, 64, .12);
     }
 
-    .detail-form-group textarea::placeholder {
+    .detail-form-group textarea::placeholder,
+    .detail-form-group input::placeholder {
         color: #64748b;
+    }
+
+    .detail-form-group input {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        background: #0c1017;
+        color: #f8fafc;
+        border: 1px solid #374151;
+        border-radius: 9px;
+        padding: 13px 15px;
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .detail-photo {
+        display: block;
+        max-width: 100%;
+        max-height: 360px;
+        object-fit: contain;
+        border-radius: 10px;
+        border: 1px solid #293241;
+        margin-top: 10px;
     }
 
     .detail-error {
@@ -337,6 +364,17 @@
                 <div class="detail-info-value">{{ $tugas->tanggal_tindakan_simulasi }}</div>
             </div>
 
+            <div class="detail-info-item">
+                <span class="detail-info-label">Target Penyelesaian</span>
+                <div class="detail-info-value">
+                    @if (!empty($tugas->tanggal_target_selesai))
+                        {{ \Carbon\Carbon::parse($tugas->tanggal_target_selesai)->format('d/m/Y') }}
+                    @else
+                        Belum ditentukan
+                    @endif
+                </div>
+            </div>
+
             <div class="detail-info-item full">
                 <span class="detail-info-label">Status Saat Ini</span>
 
@@ -365,6 +403,18 @@
         <div class="detail-note">
             {{ $tugas->catatan_laporan ?? 'Tidak ada catatan dari pelapor.' }}
         </div>
+
+        @if (!empty($tugas->foto_kerusakan))
+            <div style="margin-top:20px;">
+                <span class="detail-info-label">Foto Kerusakan</span>
+                <a href="{{ asset('storage/' . $tugas->foto_kerusakan) }}" target="_blank" rel="noopener">
+                    <img
+                        src="{{ asset('storage/' . $tugas->foto_kerusakan) }}"
+                        alt="Foto kerusakan {{ $tugas->id_laporan }}"
+                        class="detail-photo">
+                </a>
+            </div>
+        @endif
 
     </div>
 
@@ -437,6 +487,26 @@
                     <small class="detail-error">{{ $message }}</small>
                 @enderror
 
+            </div>
+
+            {{-- BIAYA PERBAIKAN --}}
+            <div class="detail-form-group">
+                <label for="biaya_simulasi_Rp">
+                    Biaya Perbaikan (Rp)
+                </label>
+
+                <input
+                    type="number"
+                    name="biaya_simulasi_Rp"
+                    id="biaya_simulasi_Rp"
+                    min="0"
+                    step="1"
+                    value="{{ old('biaya_simulasi_Rp', $tugas->biaya_simulasi_Rp ?? 0) }}"
+                    placeholder="Masukkan biaya perbaikan, isi 0 jika tidak ada biaya">
+
+                @error('biaya_simulasi_Rp')
+                    <small class="detail-error">{{ $message }}</small>
+                @enderror
             </div>
 
             {{-- STATUS --}}

@@ -239,7 +239,7 @@
         </p>
 
         <form action="{{ route('pengguna.laporan.store') }}"
-              method="POST">
+              method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="form-grid">
@@ -325,6 +325,13 @@
                     <span class="form-hint">
                         Contoh: Komputer tidak dapat dinyalakan atau layar tidak menampilkan gambar.
                     </span>
+                </div>
+
+                <div class="form-group full">
+                    <label for="foto_kerusakan">Foto Kerusakan (Opsional)</label>
+                    <input type="file" id="foto_kerusakan" name="foto_kerusakan"
+                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                    <span class="form-hint">Format JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.</span>
                 </div>
 
                 <div class="form-group full">

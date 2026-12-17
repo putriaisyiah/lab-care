@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class LaporanKerusakanController extends Controller
 {
@@ -13,13 +14,19 @@ class LaporanKerusakanController extends Controller
             ->join('perangkat', 'laporan_kerusakan.id_perangkat', '=', 'perangkat.id_perangkat')
             ->join('pengguna', 'laporan_kerusakan.id_pelapor', '=', 'pengguna.id_pengguna')
             ->join('kategori_kerusakan', 'laporan_kerusakan.id_kategori', '=', 'kategori_kerusakan.id_kategori')
+            ->leftJoin('tindakan_perbaikan', 'laporan_kerusakan.id_laporan', '=', 'tindakan_perbaikan.id_laporan')
+            ->leftJoin('pengguna as teknisi', 'tindakan_perbaikan.id_teknisi', '=', 'teknisi.id_pengguna')
             ->select(
                 'laporan_kerusakan.*',
                 'perangkat.kode_inventaris_simulasi',
                 'pengguna.nama_pengguna',
-                'kategori_kerusakan.nama_kategori'
+                'kategori_kerusakan.nama_kategori',
+                'teknisi.nama_pengguna as nama_teknisi',
+                'tindakan_perbaikan.id_tindakan',
+                'tindakan_perbaikan.tanggal_target_selesai',
+                'tindakan_perbaikan.status_tindakan'
             )
-            ->orderByDesc('tanggal_laporan_simulasi')
+            ->orderByDesc('laporan_kerusakan.tanggal_laporan_simulasi')
             ->paginate(10);
 
         return view('laporan.index', compact('laporan'));
@@ -28,15 +35,24 @@ class LaporanKerusakanController extends Controller
     public function create()
     {
         $perangkat = DB::table('perangkat')->get();
+
         $pengguna = DB::table('pengguna')
             ->where('peran', 'Pengguna')
+            ->where('status', 'Aktif')
             ->get();
+
         $kategori = DB::table('kategori_kerusakan')->get();
+
+        $teknisi = DB::table('pengguna')
+            ->where('peran', 'Teknisi')
+            ->where('status', 'Aktif')
+            ->get();
 
         return view('laporan.create', compact(
             'perangkat',
             'pengguna',
-            'kategori'
+            'kategori',
+            'teknisi'
         ));
     }
 
@@ -50,39 +66,110 @@ class LaporanKerusakanController extends Controller
             'gejala' => 'required|string',
             'prioritas' => 'required|in:Rendah,Sedang,Tinggi',
             'catatan' => 'nullable|string',
+            'foto_kerusakan' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+
+            // Data penugasan teknisi
+            'id_teknisi' => [
+                'nullable',
+                'exists:pengguna,id_pengguna',
+                function ($attribute, $value, $fail) {
+                    if ($value && !DB::table('pengguna')
+                        ->where('id_pengguna', $value)
+                        ->where('peran', 'Teknisi')
+                        ->where('status', 'Aktif')
+                        ->exists()) {
+                        $fail('Teknisi yang dipilih tidak aktif atau tidak valid.');
+                    }
+                },
+            ],
+            'tanggal_target_selesai' => 'required_with:id_teknisi|nullable|date|after_or_equal:tanggal_laporan_simulasi',
         ]);
 
-        $terakhir = DB::table('laporan_kerusakan')
-            ->orderByDesc('id_laporan')
-            ->value('id_laporan');
+        DB::transaction(function () use ($request, $validated) {
 
-        $nomor = $terakhir
-            ? ((int) substr($terakhir, 3)) + 1
-            : 1;
+            $foto = null;
 
-        $validated['id_laporan'] = 'LP-' . str_pad(
-            $nomor,
-            3,
-            '0',
-            STR_PAD_LEFT
-        );
+            if ($request->hasFile('foto_kerusakan')) {
+                $foto = $request->file('foto_kerusakan')
+                    ->store('laporan-kerusakan', 'public');
+            }
 
-        $validated['status_laporan'] = 'Menunggu';
+            // Membuat nomor laporan berikutnya
+            $terakhir = DB::table('laporan_kerusakan')
+                ->orderByDesc('id_laporan')
+                ->lockForUpdate()
+                ->value('id_laporan');
 
-        DB::table('laporan_kerusakan')->insert($validated);
+            $nomor = $terakhir
+                ? ((int) substr($terakhir, 3)) + 1
+                : 1;
+
+            $idLaporan = 'LP-' . str_pad(
+                $nomor,
+                3,
+                '0',
+                STR_PAD_LEFT
+            );
+
+            // Menyimpan laporan
+            DB::table('laporan_kerusakan')->insert([
+                'id_laporan' => $idLaporan,
+                'id_perangkat' => $validated['id_perangkat'],
+                'id_pelapor' => $validated['id_pelapor'],
+                'id_kategori' => $validated['id_kategori'],
+                'tanggal_laporan_simulasi' => $validated['tanggal_laporan_simulasi'],
+                'gejala' => $validated['gejala'],
+                'prioritas' => $validated['prioritas'],
+                'status_laporan' => $validated['id_teknisi']
+                    ? 'Dalam Proses'
+                    : 'Menunggu',
+                'catatan' => $validated['catatan'] ?? null,
+                'foto_kerusakan' => $foto,
+            ]);
+
+            // Jika admin memilih teknisi, buat tugas perbaikan
+            if (!empty($validated['id_teknisi'])) {
+
+                $terakhirTindakan = DB::table('tindakan_perbaikan')
+                    ->orderByDesc('id_tindakan')
+                    ->lockForUpdate()
+                    ->value('id_tindakan');
+
+                $nomorTindakan = $terakhirTindakan
+                    ? ((int) substr($terakhirTindakan, 3)) + 1
+                    : 1;
+
+                $idTindakan = 'TP-' . str_pad(
+                    $nomorTindakan,
+                    3,
+                    '0',
+                    STR_PAD_LEFT
+                );
+
+                DB::table('tindakan_perbaikan')->insert([
+                    'id_tindakan' => $idTindakan,
+                    'id_laporan' => $idLaporan,
+                    'id_teknisi' => $validated['id_teknisi'],
+                    'tanggal_tindakan_simulasi' => now()->toDateString(),
+                    'tanggal_target_selesai' => $validated['tanggal_target_selesai'],
+                    'dugaan_penyebab' => null,
+                    'tindakan_yang_dilakukan' => 'Menunggu pemeriksaan teknisi',
+                    'hasil_tindakan' => null,
+                    'status_tindakan' => 'Belum Dikerjakan',
+                    'biaya_simulasi_Rp' => 0,
+                ]);
+            }
+        });
 
         return redirect()->route('laporan.index')
-            ->with('success', 'Laporan kerusakan berhasil ditambahkan!');
+            ->with('success', 'Laporan kerusakan berhasil ditambahkan dan penugasan teknisi berhasil disimpan.');
     }
 
-// Menampilkan formulir laporan untuk pengguna
+    // Form laporan untuk pengguna
     public function userCreate()
     {
-        $perangkat = DB::table('perangkat')
-            ->get();
-
-        $kategori = DB::table('kategori_kerusakan')
-            ->get();
+        $perangkat = DB::table('perangkat')->get();
+        $kategori = DB::table('kategori_kerusakan')->get();
 
         return view('pengguna.laporan.create', compact(
             'perangkat',
@@ -90,8 +177,8 @@ class LaporanKerusakanController extends Controller
         ));
     }
 
-// Menyimpan laporan dari pengguna
-public function userStore(Request $request)
+    // Menyimpan laporan dari pengguna
+    public function userStore(Request $request)
     {
         $validated = $request->validate([
             'id_perangkat' => 'required|exists:perangkat,id_perangkat',
@@ -100,30 +187,56 @@ public function userStore(Request $request)
             'gejala' => 'required|string',
             'prioritas' => 'required|in:Rendah,Sedang,Tinggi',
             'catatan' => 'nullable|string',
+            'foto_kerusakan' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        // Identitas pelapor diambil dari session login
         $pengguna = $request->session()->get('pengguna');
 
-        $terakhir = DB::table('laporan_kerusakan')
-            ->orderByDesc('id_laporan')
-            ->value('id_laporan');
+        if (!$pengguna || empty($pengguna['id_pengguna'])) {
+            return redirect()->route('login')
+                ->with('error', 'Silakan login kembali.');
+        }
 
-        $nomor = $terakhir
-            ? ((int) substr($terakhir, 3)) + 1
-            : 1;
+        $foto = null;
 
-        $validated['id_laporan'] = 'LP-' . str_pad(
-            $nomor, 3, '0', STR_PAD_LEFT
-        );
+        if ($request->hasFile('foto_kerusakan')) {
+            $foto = $request->file('foto_kerusakan')
+                ->store('laporan-kerusakan', 'public');
+        }
 
-        $validated['id_pelapor'] = $pengguna['id_pengguna'];
-        $validated['status_laporan'] = 'Menunggu';
+        DB::transaction(function () use ($validated, $pengguna, $foto) {
 
-        DB::table('laporan_kerusakan')->insert($validated);
+            $terakhir = DB::table('laporan_kerusakan')
+                ->orderByDesc('id_laporan')
+                ->lockForUpdate()
+                ->value('id_laporan');
+
+            $nomor = $terakhir
+                ? ((int) substr($terakhir, 3)) + 1
+                : 1;
+
+            $idLaporan = 'LP-' . str_pad(
+                $nomor,
+                3,
+                '0',
+                STR_PAD_LEFT
+            );
+
+            DB::table('laporan_kerusakan')->insert([
+                'id_laporan' => $idLaporan,
+                'id_perangkat' => $validated['id_perangkat'],
+                'id_pelapor' => $pengguna['id_pengguna'],
+                'id_kategori' => $validated['id_kategori'],
+                'tanggal_laporan_simulasi' => $validated['tanggal_laporan_simulasi'],
+                'gejala' => $validated['gejala'],
+                'prioritas' => $validated['prioritas'],
+                'status_laporan' => 'Menunggu',
+                'catatan' => $validated['catatan'] ?? null,
+                'foto_kerusakan' => $foto,
+            ]);
+        });
 
         return redirect()->route('pengguna.dashboard')
             ->with('success', 'Laporan kerusakan berhasil dikirim!');
     }
-
 }

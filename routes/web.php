@@ -72,8 +72,13 @@ Route::middleware('role:Admin')->group(function () {
     Route::resource('laporan', LaporanKerusakanController::class)
         ->only(['index', 'create', 'store']);
 
+    // Halaman laporan admin
     Route::get('/admin/laporan', [LaporanController::class, 'index'])
         ->name('admin.laporan');
+
+    // Penugasan dan pembaruan teknisi pada laporan
+    Route::post('/admin/laporan/{id}/tugaskan', [LaporanController::class, 'tugaskan'])
+        ->name('admin.laporan.tugaskan');
 
     Route::get('/teknisi', [TeknisiController::class, 'index'])
         ->name('teknisi.index');
