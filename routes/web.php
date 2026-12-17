@@ -1,36 +1,34 @@
-
 <?php
 
-use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LaporanKerusakanController;
 use App\Http\Controllers\LaporanController;
-use App\Http\Controllers\JadwalPemeliharaanController;
-use App\Http\Controllers\DetailPemeliharaanController;
 use App\Http\Controllers\PerangkatController;
 use App\Http\Controllers\TeknisiController;
+use App\Http\Controllers\DaftarTugasPerbaikanController;
 use App\Http\Controllers\TeknisiDashboardController;
+use App\Http\Controllers\JadwalPemeliharaanController;
+use App\Http\Controllers\DetailPemeliharaanController;
+use App\Http\Controllers\DetailTugasPerbaikanController;
+use App\Http\Controllers\RiwayatPerbaikanController;
 use App\Http\Controllers\PenggunaDashboardController;
 use App\Http\Controllers\SolusiPanduanController;
-use App\Http\Controllers\RiwayatPerbaikanController;
 use App\Http\Controllers\HasilPemeliharaanController;
 
-
-// ==================================================
+// ===============================
 // HALAMAN LANDING
-// ==================================================
-
+// ===============================
 Route::view('/', 'landing')->name('landing');
 
-
-// ==================================================
+// ===============================
 // AUTENTIKASI
-// ==================================================
+// ===============================
 
-// Menampilkan halaman login
+// Pengalihan halaman login berdasarkan peran
 Route::get('/login', function (Request $request) {
 
     $pengguna = $request->session()->get('pengguna');
@@ -40,7 +38,6 @@ Route::get('/login', function (Request $request) {
     }
 
     switch (strtolower(trim($pengguna['peran'] ?? ''))) {
-
         case 'admin':
             return redirect()->route('dashboard');
 
@@ -63,32 +60,26 @@ Route::get('/login', function (Request $request) {
 
 })->name('login');
 
-
 // Memproses login
 Route::post('/login', [AuthController::class, 'login'])
     ->name('login.process');
 
-
-// Logout semua role
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('role:Admin,Teknisi,Pengguna,Kepala Lab')
     ->name('logout');
 
-
-// ==================================================
-// DASHBOARD DAN PENGELOLAAN ADMIN
-// ==================================================
-
+// ===============================
+// DASHBOARD ADMIN
+// ===============================
 Route::middleware('role:Admin')->group(function () {
 
-    // Dashboard Admin
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
     // CRUD Perangkat
     Route::resource('perangkat', PerangkatController::class);
 
-    // Laporan Kerusakan
+    // Laporan Kerusakan Admin
     Route::resource('laporan', LaporanKerusakanController::class)
         ->only(['index', 'create', 'store']);
 
@@ -96,56 +87,55 @@ Route::middleware('role:Admin')->group(function () {
     Route::get('/admin/laporan', [LaporanController::class, 'index'])
         ->name('admin.laporan');
 
-    // Jadwal Pemeliharaan Admin
-    Route::resource('jadwal', JadwalPemeliharaanController::class)
-        ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
-        ->parameters(['jadwal' => 'id']);
-
     // Data Teknisi
     Route::get('/teknisi', [TeknisiController::class, 'index'])
         ->name('teknisi.index');
 
+    // CRUD Jadwal Pemeliharaan Admin
+    Route::resource('jadwal', JadwalPemeliharaanController::class)
+        ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
+        ->parameters(['jadwal' => 'id']);
 });
 
-
-// ==================================================
-// DASHBOARD, RIWAYAT, DAN JADWAL TEKNISI
-// ==================================================
-
+// ===============================
+// DASHBOARD TEKNISI
+// ===============================
 Route::middleware('role:Teknisi')->group(function () {
 
     // Dashboard Teknisi
     Route::get('/teknisi/dashboard', [TeknisiDashboardController::class, 'index'])
         ->name('teknisi.dashboard');
 
+    // Daftar Tugas Perbaikan
+    Route::get('/teknisi/daftar-tugas', [DaftarTugasPerbaikanController::class, 'index'])
+        ->name('teknisi.daftar-tugas');
+
+    // Detail Tugas Perbaikan
+    Route::get('/teknisi/daftar-tugas/{id}', [DetailTugasPerbaikanController::class, 'show'])
+        ->name('teknisi.tugas.show');
+
+    // Update Tindakan Perbaikan
+    Route::put('/teknisi/daftar-tugas/{id}', [DetailTugasPerbaikanController::class, 'update'])
+        ->name('teknisi.tugas.update');
+
     // Riwayat Perbaikan
     Route::get('/teknisi/riwayat-perbaikan', [RiwayatPerbaikanController::class, 'index'])
         ->name('teknisi.riwayat-perbaikan');
 
     // Jadwal Pemeliharaan Teknisi
-    Route::get('/teknisi/jadwal', [DetailPemeliharaanController::class, 'index'])
+    Route::get('/teknisi/jadwal', [JadwalPemeliharaanController::class, 'teknisi'])
         ->name('teknisi.jadwal.index');
-
-    Route::get('/teknisi/jadwal/{id}', [DetailPemeliharaanController::class, 'show'])
-        ->name('teknisi.jadwal.show');
-
-    Route::put('/teknisi/jadwal/{id}', [DetailPemeliharaanController::class, 'update'])
-        ->name('teknisi.jadwal.update');
-
 });
 
-
-// ==================================================
-// DASHBOARD DAN SOLUSI PENGGUNA
-// ==================================================
-
+// ===============================
+// DASHBOARD PENGGUNA
+// ===============================
 Route::middleware('role:Pengguna')->group(function () {
 
-    // Dashboard Pengguna
     Route::get('/pengguna/dashboard', [PenggunaDashboardController::class, 'index'])
         ->name('pengguna.dashboard');
 
-    // Membuat Laporan Kerusakan oleh Pengguna
+    // Membuat Laporan Kerusakan
     Route::get('/pengguna/laporan/create', [LaporanKerusakanController::class, 'userCreate'])
         ->name('pengguna.laporan.create');
 
@@ -155,22 +145,17 @@ Route::middleware('role:Pengguna')->group(function () {
     // Solusi dan Panduan
     Route::get('/pengguna/solusi-panduan', [SolusiPanduanController::class, 'index'])
         ->name('pengguna.solusi-panduan');
-
 });
 
-
-// ==================================================
-// DASHBOARD DAN HASIL PEMELIHARAAN KEPALA LAB
-// ==================================================
-
+// ===============================
+// DASHBOARD KEPALA LAB
+// ===============================
 Route::middleware('role:Kepala Lab')->group(function () {
 
-    // Dashboard Kepala Lab
     Route::view('/kepala/dashboard', 'kepala.dashboard')
         ->name('kepala.dashboard');
 
     // Hasil Pemeliharaan
     Route::get('/kepala/hasil-pemeliharaan', [HasilPemeliharaanController::class, 'index'])
         ->name('kepala.hasil-pemeliharaan');
-
 });

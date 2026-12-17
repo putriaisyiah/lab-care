@@ -165,4 +165,22 @@ class JadwalPemeliharaanController extends Controller
 
         return redirect()->route('jadwal.index')->with('success', 'Jadwal pemeliharaan berhasil dihapus.');
     }
+
+    public function teknisi()
+    {
+        $idTeknisi = session('pengguna.id_pengguna');
+
+        $jadwal = DB::table('jadwal_pemeliharaan')
+            ->join('perangkat', 'jadwal_pemeliharaan.id_perangkat', '=', 'perangkat.id_perangkat')
+            ->where('jadwal_pemeliharaan.id_penanggung_jawab', $idTeknisi)
+            ->select(
+                'jadwal_pemeliharaan.*',
+                'perangkat.kode_inventaris_simulasi',
+                'perangkat.jenis_model'
+            )
+            ->orderBy('jadwal_pemeliharaan.tanggal_jadwal_simulasi', 'desc')
+            ->paginate(10);
+
+        return view('teknisi.jadwal.index', compact('jadwal'));
+    }
 }

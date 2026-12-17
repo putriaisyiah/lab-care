@@ -36,6 +36,11 @@ class TeknisiDashboardController extends Controller
             ->where('status_tindakan', 'Belum Dikerjakan')
             ->count();
 
+        // Persentase pekerjaan yang sudah selesai
+        $persentaseSelesai = $totalPekerjaan > 0
+            ? round(($pekerjaanSelesai / $totalPekerjaan) * 100)
+            : 0;
+
         // Aktivitas penanganan terbaru
         $aktivitasTerbaru = DB::table('tindakan_perbaikan')
             ->join(
@@ -66,7 +71,9 @@ class TeknisiDashboardController extends Controller
             'pekerjaanSelesai',
             'pekerjaanBerjalan',
             'pekerjaanBelum',
+            'persentaseSelesai',
             'aktivitasTerbaru'
+
         ));
     }
 }
