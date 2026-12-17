@@ -300,6 +300,11 @@
                 ▦ Dashboard Kepala Lab
             </a>
 
+            <a href="{{ route('kepala.jadwal') }}"
+               class="{{ request()->routeIs('kepala.jadwal') || request()->routeIs('kepala.jadwal.show') ? 'active' : '' }}">
+                📅 Jadwal Pemeliharaan
+            </a>
+
             <a href="{{ route('kepala.hasil-pemeliharaan') }}"
                class="{{ request()->routeIs('kepala.hasil-pemeliharaan') ? 'active' : '' }}">
                 📊 Hasil Pemeliharaan

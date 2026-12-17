@@ -18,6 +18,7 @@ use App\Http\Controllers\RiwayatPerbaikanController;
 use App\Http\Controllers\PenggunaDashboardController;
 use App\Http\Controllers\SolusiPanduanController;
 use App\Http\Controllers\HasilPemeliharaanController;
+use App\Http\Controllers\KepalaLabController;
 
 // ===============================
 // HALAMAN LANDING
@@ -152,10 +153,23 @@ Route::middleware('role:Pengguna')->group(function () {
 // ===============================
 Route::middleware('role:Kepala Lab')->group(function () {
 
-    Route::view('/kepala/dashboard', 'kepala.dashboard')
+    // 1. Dashboard Kepala Laboratorium
+    Route::get('/kepala/dashboard', [KepalaLabController::class, 'dashboard'])
         ->name('kepala.dashboard');
 
-    // Hasil Pemeliharaan
+    // 2. Daftar Jadwal Pemeliharaan
+    Route::get('/kepala/jadwal-pemeliharaan', [KepalaLabController::class, 'jadwal'])
+        ->name('kepala.jadwal');
+
+    // 3. Detail Jadwal Pemeliharaan
+    Route::get('/kepala/jadwal-pemeliharaan/{id}', [KepalaLabController::class, 'detailJadwal'])
+        ->name('kepala.jadwal.show');
+
+    // 4. Detail Pemeriksaan
+    Route::get('/kepala/detail-pemeriksaan/{id}', [KepalaLabController::class, 'detailPemeriksaan'])
+        ->name('kepala.pemeriksaan.show');
+
+    // 5. Hasil Pemeliharaan
     Route::get('/kepala/hasil-pemeliharaan', [HasilPemeliharaanController::class, 'index'])
         ->name('kepala.hasil-pemeliharaan');
 });

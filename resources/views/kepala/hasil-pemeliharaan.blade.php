@@ -530,6 +530,7 @@
                         <th>Penanggung Jawab</th>
                         <th>Status</th>
                         <th>Hasil Pemeriksaan</th>
+                        <th>Detail</th>
                     </tr>
                 </thead>
 
@@ -655,6 +656,13 @@
 
                             </td>
 
+                            <td>
+                                <a href="{{ route('kepala.jadwal.show', $item->id_jadwal) }}"
+                                   style="display:inline-block;padding:8px 11px;background:#e93443;color:#fff;text-decoration:none;border-radius:8px;font-size:11px;font-weight:700;">
+                                    Detail Jadwal →
+                                </a>
+                            </td>
+
                         </tr>
 
 
@@ -662,7 +670,7 @@
 
                         <tr>
 
-                            <td colspan="6" class="hp-empty">
+                            <td colspan="7" class="hp-empty">
 
                                 <span class="hp-empty-icon">📭</span>
 
