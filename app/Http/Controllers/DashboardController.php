@@ -45,4 +45,39 @@ class DashboardController extends Controller
             'laporanTerbaru'
         ));
     }
+    public function teknisi()
+    {
+        $idTeknisi = session('pengguna.id_pengguna');
+
+        $totalPekerjaan = DB::table('tindakan_perbaikan')
+            ->where('id_teknisi', $idTeknisi)
+            ->count();
+
+        $pekerjaanSelesai = DB::table('tindakan_perbaikan')
+            ->where('id_teknisi', $idTeknisi)
+            ->where('status_tindakan', 'Selesai')
+            ->count();
+
+        $pekerjaanBerjalan = DB::table('tindakan_perbaikan')
+            ->where('id_teknisi', $idTeknisi)
+            ->where('status_tindakan', 'Dikerjakan')
+            ->count();
+
+        $pekerjaanBelum = DB::table('tindakan_perbaikan')
+            ->where('id_teknisi', $idTeknisi)
+            ->where('status_tindakan', 'Belum Dikerjakan')
+            ->count();
+
+        $persentaseSelesai = $totalPekerjaan > 0
+            ? round(($pekerjaanSelesai / $totalPekerjaan) * 100)
+            : 0;
+
+        return view('teknisi.dashboard', compact(
+            'totalPekerjaan',
+            'pekerjaanSelesai',
+            'pekerjaanBerjalan',
+            'pekerjaanBelum',
+            'persentaseSelesai'
+        ));
+    }
 }
